@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlashZone FA — Règlement Officiel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void: #06030f;
+    --space-deep: #100828;
+    --space-mid: #1c0f3d;
+    --space-card: #160c30;
+    --violet-primary: #7c2ed6;
+    --violet-bright: #a855f7;
+    --violet-electric: #c9a3ff;
+    --ice: #f3eeff;
+    --lavender: #b6a6e0;
+    --lavender-dim: #786a9c;
+    --hot: #ff3d8c;
+    --line: rgba(168,85,247,0.22);
+    --line-bright: rgba(200,150,255,0.45);
+    --shadow-glow: 0 0 40px rgba(124,46,214,0.35);
+    --radius: 14px;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    font-family:'Rajdhani', sans-serif;
+    background: var(--void);
+    color: var(--ice);
+    min-height:100vh;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  ::selection{ background: var(--violet-primary); color:#fff; }
+  ::-webkit-scrollbar{ width:10px; }
+  ::-webkit-scrollbar-track{ background: var(--space-deep); }
+  ::-webkit-scrollbar-thumb{ background: linear-gradient(var(--violet-primary), var(--violet-bright)); border-radius:10px; }
+
+  /* ============ GALAXY BACKGROUND ============ */
+  .galaxy{
+    position:fixed; inset:0; z-index:0; overflow:hidden;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 0%, rgba(124,46,214,0.28), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 90% 100%, rgba(168,85,247,0.22), transparent 60%),
+      var(--void);
+  }
+  .galaxy .stars, .galaxy .stars2, .galaxy .stars3{
+    position:absolute; inset:-50%; width:200%; height:200%;
+    background-repeat:repeat;
+    background-image:
+      radial-gradient(1.5px 1.5px at 20px 30px, #fff 100%, transparent),
+      radial-gradient(1px 1px at 90px 120px, #fff 100%, transparent),
+      radial-gradient(1.5px 1.5px at 150px 60px, #d9c8ff 100%, transparent),
+      radial-gradient(1px 1px at 200px 180px, #fff 100%, transparent),
+      radial-gradient(1.5px 1.5px at 260px 40px, #fff 100%, transparent),
+      radial-gradient(1px 1px at 320px 220px, #d9c8ff 100%, transparent);
+    background-size: 340px 240px;
+    animation: drift-stars 140s linear infinite;
+    opacity:0.8;
+  }
+  .galaxy .stars2{ background-size:480px 360px; animation-duration:200s; animation-direction:reverse; opacity:0.5; }
+  .galaxy .stars3{ background-size:600px 500px; animation-duration:260s; opacity:0.35; }
+  @keyframes drift-stars{ from{ transform:translate(0,0); } to{ transform:translate(-300px,-200px); } }
+
+  .galaxy .nebula{
+    position:absolute; border-radius:50%; filter:blur(70px); opacity:0.55; mix-blend-mode:screen;
+  }
+  .nebula-a{ width:55vw; height:55vw; left:-15vw; top:-10vw; background:radial-gradient(circle, var(--violet-primary), transparent 70%); animation: float-a 38s ease-in-out infinite; }
+  .nebula-b{ width:45vw; height:45vw; right:-10vw; top:30vh; background:radial-gradient(circle, var(--hot), transparent 70%); opacity:0.28; animation: float-b 46s ease-in-out infinite; }
+  .nebula-c{ width:60vw; height:60vw; left:20vw; bottom:-25vw; background:radial-gradient(circle, var(--violet-bright), transparent 70%); animation: float-c 54s ease-in-out infinite; }
+
+  @keyframes float-a{ 0%,100%{ transform:translate(0,0) scale(1); } 50%{ transform:translate(6vw,4vh) scale(1.12); } }
+  @keyframes float-b{ 0%,100%{ transform:translate(0,0) scale(1); } 50%{ transform:translate(-5vw,5vh) scale(1.08); } }
+  @keyframes float-c{ 0%,100%{ transform:translate(0,0) scale(1); } 50%{ transform:translate(-4vw,-6vh) scale(1.1); } }
+
+  /* lightning bolt streak — signature motion element */
+  .bolt-streak{
+    position:absolute; top:-10%; width:2px; height:40%;
+    background:linear-gradient(to bottom, transparent, var(--violet-electric), #fff, var(--violet-electric), transparent);
+    clip-path: polygon(50% 0%, 100% 35%, 60% 45%, 100% 100%, 30% 60%, 60% 50%, 0% 65%);
+    opacity:0; filter:drop-shadow(0 0 10px var(--violet-bright));
+    animation: bolt-fall 9s ease-in infinite;
+  }
+  .bolt-streak.b2{ left:78%; animation-delay:3.4s; animation-duration:11s; }
+  .bolt-streak.b1{ left:14%; animation-delay:0.6s; }
+  .bolt-streak.b3{ left:48%; animation-delay:6.2s; animation-duration:13s; }
+  @keyframes bolt-fall{
+    0%{ transform: translateY(-20%); opacity:0; }
+    4%{ opacity:0.9; }
+    8%{ opacity:0; }
+    100%{ opacity:0; transform: translateY(140%); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .galaxy .stars, .galaxy .stars2, .galaxy .stars3, .nebula-a, .nebula-b, .nebula-c, .bolt-streak{ animation:none !important; }
+  }
+
+  /* ============ LAYOUT ============ */
+  .app{ position:relative; z-index:1; display:flex; min-height:100vh; }
+
+  .sidebar{
+    width:280px; flex-shrink:0; position:sticky; top:0; height:100vh;
+    background: linear-gradient(180deg, rgba(16,8,40,0.92), rgba(8,4,20,0.96));
+    border-right:1px solid var(--line);
+    display:flex; flex-direction:column;
+    padding:28px 20px;
+    backdrop-filter: blur(6px);
+    z-index:5;
+  }
+
+  .brand{ display:flex; align-items:center; gap:12px; margin-bottom:6px; padding:0 4px; }
+  .brand-bolt{ width:26px; height:34px; flex-shrink:0; }
+  .brand-text{ font-family:'Orbitron', sans-serif; font-weight:900; font-size:18px; letter-spacing:0.5px; line-height:1.05; }
+  .brand-text .fa{ color: var(--violet-bright); font-size:13px; vertical-align:2px; margin-left:3px; }
+  .brand-sub{ font-size:11px; color:var(--lavender-dim); letter-spacing:2px; text-transform:uppercase; margin:2px 0 26px 38px; }
+
+  nav.tabs{ display:flex; flex-direction:column; gap:4px; flex:1; overflow-y:auto; }
+
+  .tab-btn{
+    display:flex; align-items:center; gap:12px;
+    background:transparent; border:1px solid transparent; color:var(--lavender);
+    font-family:'Rajdhani',sans-serif; font-weight:600; font-size:15px; letter-spacing:0.3px;
+    padding:12px 14px; border-radius:10px; text-align:left; cursor:pointer;
+    transition: all .25s ease; position:relative;
+  }
+  .tab-btn .ico{ width:18px; height:18px; flex-shrink:0; opacity:.8; }
+  .tab-btn:hover{ background:rgba(124,46,214,0.14); color:var(--ice); border-color:var(--line); }
+  .tab-btn:focus-visible{ outline:2px solid var(--violet-electric); outline-offset:2px; }
+  .tab-btn.active{
+    background:linear-gradient(90deg, rgba(124,46,214,0.32), rgba(124,46,214,0.05));
+    color:#fff; border-color:var(--line-bright);
+    box-shadow: inset 0 0 20px rgba(168,85,247,0.15);
+  }
+  .tab-btn.active::before{
+    content:''; position:absolute; left:-20px; top:50%; width:10px; height:10px;
+    background:var(--violet-electric); transform:translateY(-50%) rotate(45deg);
+    clip-path: polygon(60% 0%, 100% 0%, 40% 100%, 0% 100%);
+    box-shadow:0 0 8px var(--violet-bright);
+  }
+
+  .sidebar-foot{
+    margin-top:18px; padding-top:16px; border-top:1px solid var(--line);
+    font-size:11.5px; color:var(--lavender-dim); line-height:1.5;
+  }
+  .sidebar-foot strong{ color:var(--violet-electric); font-weight:700; }
+
+  .mobile-bar{ display:none; }
+
+  main{ flex:1; min-width:0; padding:48px 56px 90px; max-width:1100px; }
+
+  .panel{ display:none; animation: panel-in .5s ease both; }
+  .panel.active{ display:block; }
+  @keyframes panel-in{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:translateY(0); } }
+
+  .eyebrow{
+    font-family:'Orbitron',sans-serif; font-size:12px; letter-spacing:4px; text-transform:uppercase;
+    color:var(--violet-electric); margin-bottom:10px; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::after{ content:''; flex:1; height:1px; background:linear-gradient(90deg, var(--line-bright), transparent); }
+
+  h1.page-title{
+    font-family:'Orbitron',sans-serif; font-weight:800; font-size:38px; line-height:1.15;
+    margin-bottom:14px; letter-spacing:0.5px;
+    background:linear-gradient(120deg, #fff 10%, var(--violet-electric) 60%, var(--violet-bright) 100%);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  }
+
+  .lede{ font-size:17px; color:var(--lavender); max-width:680px; line-height:1.6; margin-bottom:36px; font-weight:500; }
+
+  .article{
+    border:1px solid var(--line); border-radius:var(--radius);
+    background:linear-gradient(160deg, rgba(28,15,61,0.55), rgba(16,8,40,0.45));
+    padding:24px 26px; margin-bottom:18px; position:relative; overflow:hidden;
+  }
+  .article::before{
+    content:''; position:absolute; left:0; top:0; bottom:0; width:3px;
+    background:linear-gradient(180deg, var(--violet-electric), var(--violet-primary));
+  }
+  .article-num{
+    font-family:'Orbitron',sans-serif; font-size:11px; letter-spacing:2px; color:var(--violet-electric);
+    text-transform:uppercase; margin-bottom:6px; display:block;
+  }
+  .article h3{ font-size:19px; font-weight:700; margin-bottom:10px; color:#fff; letter-spacing:0.2px; }
+  .article p, .article li{ font-size:15.5px; color:var(--lavender); line-height:1.65; }
+  .article ul{ margin-top:8px; padding-left:20px; }
+  .article li{ margin-bottom:6px; }
+  .article li::marker{ color:var(--violet-electric); }
+  .article p + p { margin-top: 10px; }
+
+  .tag{
+    display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700;
+    padding:4px 10px; border-radius:20px; letter-spacing:0.5px; text-transform:uppercase;
+    background:rgba(168,85,247,0.15); color:var(--violet-electric); border:1px solid var(--line-bright);
+    margin-left:10px; vertical-align:middle;
+  }
+  .tag.danger{ background:rgba(255,61,140,0.14); color:#ff8fb8; border-color:rgba(255,61,140,0.4); }
+
+  .hero-banner{
+    width:100%; border-radius:18px; overflow:hidden; border:1px solid var(--line-bright);
+    box-shadow: var(--shadow-glow); margin-bottom:32px; position:relative;
+  }
+  .hero-banner img{ width:100%; display:block; }
+
+  .notice-box{
+    border:1px solid rgba(255,61,140,0.35); background:rgba(255,61,140,0.08);
+    border-radius:var(--radius); padding:18px 22px; margin-bottom:34px;
+    display:flex; gap:14px; align-items:flex-start;
+  }
+  .notice-box .ico{ font-family:'Orbitron',sans-serif; font-weight:900; color:#ff8fb8; font-size:20px; line-height:1; }
+  .notice-box p{ font-size:15px; color:#f0d6e2; line-height:1.55; font-weight:600; }
+
+  .grid-cards{ display:grid; grid-template-columns:repeat(2, 1fr); gap:16px; margin-top:10px; }
+  .nav-card{
+    border:1px solid var(--line); border-radius:var(--radius); padding:20px;
+    background:linear-gradient(160deg, rgba(28,15,61,0.5), rgba(16,8,40,0.3));
+    cursor:pointer; transition: all .25s ease; text-align:left;
+  }
+  .nav-card:hover{ border-color:var(--line-bright); transform:translateY(-3px); box-shadow:0 10px 30px rgba(124,46,214,0.25); }
+  .nav-card .num{ font-family:'Orbitron',sans-serif; color:var(--violet-electric); font-size:13px; letter-spacing:2px; }
+  .nav-card h4{ font-size:17px; margin:8px 0 6px; color:#fff; }
+  .nav-card p{ font-size:13.5px; color:var(--lavender-dim); line-height:1.5; }
+
+  .sanctions-table{ width:100%; border-collapse:collapse; margin-top:6px; border-radius:var(--radius); overflow:hidden; }
+  .sanctions-table th, .sanctions-table td{
+    padding:14px 16px; text-align:left; font-size:14.5px; border-bottom:1px solid var(--line);
+  }
+  .sanctions-table th{
+    font-family:'Orbitron',sans-serif; font-size:11px; letter-spacing:1.5px; text-transform:uppercase;
+    color:var(--violet-electric); background:rgba(124,46,214,0.12);
+  }
+  .sanctions-table td{ color:var(--lavender); background:rgba(16,8,40,0.35); }
+  .level-pill{
+    display:inline-block; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:700;
+    font-family:'Rajdhani',sans-serif; letter-spacing:0.5px;
+  }
+  .lvl-1{ background:rgba(168,85,247,0.18); color:#d9c4ff; }
+  .lvl-2{ background:rgba(168,85,247,0.3); color:#e8d9ff; }
+  .lvl-3{ background:rgba(255,61,140,0.18); color:#ffb3cf; }
+  .lvl-4{ background:rgba(255,61,140,0.35); color:#ffd1e2; }
+  .lvl-5{ background:#ff3d8c; color:#1a0410; }
+
+  footer.page-foot{
+    margin-top:50px; padding-top:24px; border-top:1px solid var(--line);
+    font-size:12.5px; color:var(--lavender-dim); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  }
+
+  @media (max-width: 980px){
+    .app{ flex-direction:column; }
+    .sidebar{ display:none; }
+    .mobile-bar{
+      display:flex; position:sticky; top:0; z-index:10; align-items:center; justify-content:space-between;
+      padding:14px 18px; background:rgba(10,5,24,0.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line);
+    }
+    .mobile-bar .brand{ margin:0; }
+    .burger{ background:none; border:1px solid var(--line-bright); color:#fff; width:40px; height:40px; border-radius:8px; cursor:pointer; font-size:18px; }
+    .mobile-menu{
+      display:none; flex-direction:column; gap:4px; padding:14px 18px; background:rgba(10,5,24,0.97);
+      border-bottom:1px solid var(--line); position:sticky; top:68px; z-index:9;
+    }
+    .mobile-menu.open{ display:flex; }
+    main{ padding:30px 20px 70px; max-width:100%; }
+    .grid-cards{ grid-template-columns:1fr; }
+    h1.page-title{ font-size:28px; }
+    .sanctions-table{ display:block; overflow-x:auto; white-space:nowrap; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="galaxy">
+    <div class="stars"></div>
+    <div class="stars2"></div>
+    <div class="stars3"></div>
+    <div class="nebula nebula-a"></div>
+    <div class="nebula nebula-b"></div>
+    <div class="nebula nebula-c"></div>
+    <div class="bolt-streak b1"></div>
+    <div class="bolt-streak b2"></div>
+    <div class="bolt-streak b3"></div>
+  </div>
+
+  <div class="app">
+
+    <div class="mobile-bar">
+      <div class="brand">
+        <svg class="brand-bolt" viewBox="0 0 26 34" fill="none"><path d="M16 0L2 19H12L8 34L24 13H14L16 0Z" fill="url(#gradm)"/><defs><linearGradient id="gradm" x1="2" y1="0" x2="24" y2="34"><stop stop-color="#f3eeff"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs></svg>
+        <span class="brand-text">FLASHZONE<span class="fa">FA</span></span>
+      </div>
+      <button class="burger" id="burgerBtn" aria-label="Ouvrir le menu">☰</button>
+    </div>
+    <nav class="mobile-menu" id="mobileMenu"></nav>
+
+    <aside class="sidebar">
+      <div class="brand">
+        <svg class="brand-bolt" viewBox="0 0 26 34" fill="none"><path d="M16 0L2 19H12L8 34L24 13H14L16 0Z" fill="url(#grad1)"/><defs><linearGradient id="grad1" x1="2" y1="0" x2="24" y2="34"><stop stop-color="#f3eeff"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs></svg>
+        <span class="brand-text">FLASHZONE<span class="fa">FA</span></span>
+      </div>
+      <div class="brand-sub">Règlement officiel</div>
+
+      <nav class="tabs" id="tabsNav">
+        <button class="tab-btn active" data-tab="accueil">🏠 Accueil</button>
+        <button class="tab-btn" data-tab="general">📜 Règles générales</button>
+        <button class="tab-btn" data-tab="roleplay">🎭 Règlement RP</button>
+        <button class="tab-btn" data-tab="discord">💬 Règles Discord</button>
+        <button class="tab-btn" data-tab="sanctions">⚖️ Sanctions</button>
+        <button class="tab-btn" data-tab="vehicules">🚗 Véhicules &amp; Armes</button>
+        <button class="tab-btn" data-tab="staff">🛡️ Staff &amp; Contact</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        Ne pas connaître les règles n'annule <strong>pas</strong> ta responsabilité.<br>
+        © FlashZone FA — Tous droits réservés.
+      </div>
+    </aside>
+
+    <main>
+
+      <section class="panel active" id="panel-accueil">
+        <div class="hero-banner">
+          <img src="data:image/jpeg;base64,__BANNER_B64__" alt="Bannière FlashZone FA">
+        </div>
+
+        <div class="eyebrow">Bienvenue sur le serveur</div>
+        <h1 class="page-title">Règlement Officiel — FlashZone FA</h1>
+        <p class="lede">Ce document regroupe l'ensemble des règles applicables sur le serveur FiveM <strong>FlashZone FA</strong> ainsi que sur son Discord. Merci de le lire entièrement avant de commencer ton aventure roleplay. Il évolue régulièrement : les changements sont annoncés dans le salon <strong>#annonces</strong>.</p>
+
+        <div class="notice-box">
+          <div class="ico">!</div>
+          <p>Ne pas connaître les règles n'annule pas ta responsabilité. En jouant sur FlashZone FA, tu acceptes l'intégralité du règlement présenté ci-dessous.</p>
+        </div>
+
+        <div class="eyebrow">Sommaire</div>
+        <div class="grid-cards">
+          <button class="nav-card" data-tab="general">
+            <div class="num">01</div>
+            <h4>Règles générales</h4>
+            <p>Respect, comptes, triche, bugs &amp; publicité.</p>
+          </button>
+          <button class="nav-card" data-tab="roleplay">
+            <div class="num">02</div>
+            <h4>Règlement RP</h4>
+            <p>Metagaming, powergaming, RDM, VDM, NLR, fail RP.</p>
+          </button>
+          <button class="nav-card" data-tab="discord">
+            <div class="num">03</div>
+            <h4>Règles Discord</h4>
+            <p>Salons, tickets, vocaux et contenus interdits.</p>
+          </button>
+          <button class="nav-card" data-tab="sanctions">
+            <div class="num">04</div>
+            <h4>Sanctions</h4>
+            <p>Échelle des sanctions et procédure de contestation.</p>
+          </button>
+          <button class="nav-card" data-tab="vehicules">
+            <div class="num">05</div>
+            <h4>Véhicules &amp; Armes</h4>
+            <p>Conduite, port d'arme et zones de combat.</p>
+          </button>
+          <button class="nav-card" data-tab="staff">
+            <div class="num">06</div>
+            <h4>Staff &amp; Contact</h4>
+            <p>Tickets, appels et recrutement de l'équipe.</p>
+          </button>
+        </div>
+
+        <footer class="page-foot">
+          <span>Dernière mise à jour : 18 juin 2026</span>
+          <span>FlashZone FA · Serveur FiveM Roleplay</span>
+        </footer>
+      </section>
+
+      <section class="panel" id="panel-general">
+        <div class="eyebrow">Section 01</div>
+        <h1 class="page-title">Règles générales</h1>
+        <p class="lede">Les bases du savoir-vivre sur FlashZone FA, applicables en jeu comme sur le Discord.</p>
+
+        <div class="article">
+          <span class="article-num">Article 1</span>
+          <h3>Respect &amp; savoir-vivre</h3>
+          <p>Le respect entre joueurs, envers le staff et la communauté dans son ensemble est non négociable. Les insultes, propos racistes, homophobes, sexistes ou toute forme de discrimination sont strictement interdits, en jeu comme sur Discord.</p>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 2</span>
+          <h3>Âge &amp; maturité <span class="tag">Recommandé 16+</span></h3>
+          <p>FlashZone FA est un serveur orienté roleplay sérieux. Une attitude mature et un minimum de second degré sont attendus, indépendamment de l'âge.</p>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 3</span>
+          <h3>Comptes &amp; identité</h3>
+          <ul>
+            <li>Un seul compte par personne sur le serveur et sur le Discord.</li>
+            <li>Le partage de compte est interdit, y compris entre amis ou membres de la famille.</li>
+            <li>Usurper l'identité d'un autre joueur ou d'un membre du staff est strictement interdit.</li>
+          </ul>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 4</span>
+          <h3>Publicité &amp; démarchage <span class="tag danger">Ban immédiat</span></h3>
+          <p>La promotion d'autres serveurs FiveM ou communautés concurrentes, par message privé, vocal ou statut, est interdite et entraîne une sanction immédiate.</p>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 5</span>
+          <h3>Bugs &amp; exploits</h3>
+          <p>Tout bug doit être signalé via un ticket dès sa découverte. Exploiter un bug pour en tirer un avantage personnel (duplication d'objets, glitch de map, argent infini...) est considéré comme une triche.</p>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 6</span>
+          <h3>Triche &amp; modifications de jeu <span class="tag danger">Ban définitif</span></h3>
+          <p>L'utilisation de scripts tiers, menus de triche, macros, injecteurs ou tout logiciel donnant un avantage déloyal entraîne un bannissement définitif et immédiat, sans avertissement préalable.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-roleplay">
+        <div class="eyebrow">Section 02</div>
+        <h1 class="page-title">Règlement Roleplay</h1>
+        <p class="lede">Les fondamentaux du jeu de rôle attendus de chaque citoyen de FlashZone FA.</p>
+
+        <div class="article">
+          <span class="article-num">Article 1</span>
+          <h3>Qualité de RP</h3>
+          <p>L'immersion prime sur tout. Le langage hors-personnage (HRP) doit rester limité et préférentiellement passer par les outils dédiés (/ooc, tickets) plutôt que de casser le roleplay en cours.</p>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 2</span>
+          <h3>Metagaming</h3>
+          <p>Interdiction d'utiliser, en jeu, des informations obtenues hors RP : Discord, stream, un autre personnage ou une conversation hors-jeu. Seules les informations obtenues IC (in character) peuvent influencer les actions de ton personnage.</p>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 3</span>
+          <h3>Powergaming</h3>
+          <p>Forcer une action sur un autre joueur sans lui laisser de possibilité de réagir en roleplay est interdit (ex : annoncer une action déjà résolue comme « /me t'attache et te bâillonne » sans rendre l'issue incertaine).</p>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 4</span>
+          <h3>RDM — Random Death Match</h3>
+          <p>Tuer ou blesser un autre joueur sans scénario roleplay valable et sans interaction préalable est strictement interdit.</p>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 5</span>
+          <h3>VDM — Vehicle Death Match</h3>
+          <p>Utiliser un véhicule comme une arme pour percuter délibérément un joueur hors contexte roleplay (course-poursuite, fuite légitime...) est interdit.</p>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 6</span>
+          <h3>NLR — New Life Rule</h3>
+          <p>Après la mort de ton personnage, celui-ci oublie les circonstances ayant entraîné sa mort. Il est interdit de revenir sur les lieux de sa propre mort pour se venger ou récupérer des informations pendant un délai de 15 minutes.</p>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 7</span>
+          <h3>Fail RP</h3>
+          <p>Jouer un personnage de façon irréaliste ou qui casse délibérément l'immersion collective (ignorer une arme braquée sur soi, fuir sans raison face à une interaction RP engagée...) est sanctionné.</p>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 8</span>
+          <h3>Braquages &amp; prises d'otages</h3>
+          <ul>
+            <li>Un nombre minimum de joueurs en ligne est requis pour lancer un braquage majeur.</li>
+            <li>La durée de détention d'un otage est limitée et doit rester roleplay-cohérente.</li>
+            <li>Les forces de l'ordre doivent être contactées avant toute intervention armée d'envergure.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-discord">
+        <div class="eyebrow">Section 03</div>
+        <h1 class="page-title">Règles Discord</h1>
+        <p class="lede">Le Discord est le prolongement officiel du serveur : les mêmes valeurs de respect s'y appliquent.</p>
+
+        <div class="article">
+          <span class="article-num">Article 1</span>
+          <h3>Salons &amp; usage</h3>
+          <p>Chaque salon a un sujet précis à respecter. Le spam, le flood et le hors-sujet répété peuvent être sanctionnés.</p>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 2</span>
+          <h3>Pseudo &amp; profil</h3>
+          <p>Le pseudo Discord doit rester lisible et identifiable. Toute photo de profil ou bannière à caractère choquant, NSFW ou provocateur est interdite.</p>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 3</span>
+          <h3>Système de tickets</h3>
+          <p>Toute demande (support, plainte, candidature) doit passer par le système de tickets dédié. Le ping abusif des membres du staff en dehors de ce cadre n'est pas toléré.</p>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 4</span>
+          <h3>Salons vocaux</h3>
+          <p>L'utilisation de musique ou de soundboards non autorisés dans les vocaux publics, ainsi que les cris ou bruits volontairement gênants, sont interdits.</p>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 5</span>
+          <h3>Contenus interdits <span class="tag danger">Ban Discord</span></h3>
+          <p>Tout contenu NSFW, violent, choquant, ou lien suspect/phishing entraîne un bannissement immédiat du serveur Discord.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-sanctions">
+        <div class="eyebrow">Section 04</div>
+        <h1 class="page-title">Échelle des sanctions</h1>
+        <p class="lede">Le staff applique les sanctions ci-dessous selon la gravité et la récidive. Cette échelle est indicative : le staff garde un pouvoir d'appréciation sur chaque situation.</p>
+
+        <table class="sanctions-table">
+          <thead>
+            <tr><th>Niveau</th><th>Sanction</th><th>Exemples d'infractions</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="level-pill lvl-1">Niveau 1</span></td>
+              <td>Avertissement</td>
+              <td>Premier écart de conduite, hors-sujet répété, langage limite.</td>
+            </tr>
+            <tr>
+              <td><span class="level-pill lvl-2">Niveau 2</span></td>
+              <td>Mute temporaire / Kick</td>
+              <td>Fail RP léger, propos déplacés persistants, spam vocal.</td>
+            </tr>
+            <tr>
+              <td><span class="level-pill lvl-3">Niveau 3</span></td>
+              <td>Ban temporaire (1 à 7 jours)</td>
+              <td>RDM, VDM, powergaming répété, non-respect du NLR.</td>
+            </tr>
+            <tr>
+              <td><span class="level-pill lvl-4">Niveau 4</span></td>
+              <td>Ban temporaire prolongé (jusqu'à 30 jours)</td>
+              <td>Récidive après sanction, harcèlement, propos discriminatoires.</td>
+            </tr>
+            <tr>
+              <td><span class="level-pill lvl-5">Niveau 5</span></td>
+              <td>Ban définitif</td>
+              <td>Triche, exploitation de bug à grande échelle, menaces, contenu interdit.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="article" style="margin-top:28px;">
+          <span class="article-num">Procédure de contestation</span>
+          <h3>Faire appel d'une sanction</h3>
+          <p>Toute sanction peut être contestée via un ticket d'appel dédié sur le Discord. Les contestations publiques (en vocal, dans les salons généraux) ne seront pas traitées et peuvent être sanctionnées à leur tour.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-vehicules">
+        <div class="eyebrow">Section 05</div>
+        <h1 class="page-title">Véhicules &amp; Armes</h1>
+        <p class="lede">Les règles de conduite et de port d'arme garantissent un roleplay crédible pour tous.</p>
+
+        <div class="article">
+          <span class="article-num">Article 1</span>
+          <h3>Conduite en ville</h3>
+          <p>La conduite doit rester réaliste : respect des limitations de vitesse et du code de la route en zone urbaine. Une conduite dangereuse n'est tolérée que dans un contexte RP justifié (course-poursuite, fuite légitime...).</p>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 2</span>
+          <h3>Port d'armes</h3>
+          <p>Dégainer une arme doit toujours être justifié par un contexte roleplay. Le port d'armes en public sans raison valable peut être sanctionné comme du fail RP.</p>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 3</span>
+          <h3>Zones sécurisées</h3>
+          <p>Les combats sont interdits dans certaines zones protégées : hôpitaux, bâtiments administratifs et zones de réapparition (spawn).</p>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 4</span>
+          <h3>Guerres de territoire &amp; braquages</h3>
+          <p>Le nombre de participants par camp lors d'affrontements entre groupes est limité afin de préserver l'équilibre du serveur et l'expérience de tous les joueurs.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-staff">
+        <div class="eyebrow">Section 06</div>
+        <h1 class="page-title">Staff &amp; Contact</h1>
+        <p class="lede">L'équipe FlashZone FA veille au respect de ce règlement et reste disponible pour toute question.</p>
+
+        <div class="article">
+          <span class="article-num">Article 1</span>
+          <h3>Respect des décisions du staff</h3>
+          <p>Les décisions de l'équipe s'appliquent immédiatement. Toute contestation doit se faire exclusivement via un ticket d'appel, jamais en public ni en vocal.</p>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 2</span>
+          <h3>Faire une demande</h3>
+          <p>Ouvre un ticket dans la catégorie correspondant à ta demande (support technique, plainte, signalement de bug...) et patiente sans multiplier les tickets sur un même sujet.</p>
+        </div>
+
+        <div class="article">
+          <span class="article-num">Article 3</span>
+          <h3>Rejoindre l'équipe</h3>
+          <p>Les campagnes de recrutement sont annoncées dans le salon #annonces, avec un formulaire de candidature dédié à compléter.</p>
+        </div>
+
+        <footer class="page-foot">
+          <span>Ce règlement peut évoluer à tout moment. Les modifications sont annoncées dans #annonces.</span>
+          <span>FlashZone FA</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+<script>
+  const tabBtns = document.querySelectorAll('.tab-btn, .nav-card');
+  const panels = document.querySelectorAll('.panel');
+  const sidebarBtns = document.querySelectorAll('.sidebar .tab-btn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  const burgerBtn = document.getElementById('burgerBtn');
+
+  sidebarBtns.forEach(btn => {
+    const clone = btn.cloneNode(true);
+    mobileMenu.appendChild(clone);
+  });
+
+  function activateTab(tabId){
+    panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + tabId));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+    mobileMenu.classList.remove('open');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  document.body.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-tab]');
+    if(btn){ activateTab(btn.dataset.tab); }
+  });
+
+  burgerBtn.addEventListener('click', () => {
+    mobileMenu.classList.toggle('open');
+  });
+</script>
+</body>
+</html>
